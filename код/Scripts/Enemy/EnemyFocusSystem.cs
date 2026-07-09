@@ -10,22 +10,22 @@ public class EnemyFocusSystem : MonoBehaviour
     [SerializeField] private float cameraRayDistance = 15f;
     
     [Header("Auto Focus Settings")]
-    [SerializeField] private LayerMask enemyLayer = 1 << 8; // Слой Enemy
-    [SerializeField] private LayerMask obstacleLayer = 1; // Слой Default для препятствий
+    [SerializeField] private LayerMask enemyLayer = 1 << 8; 
+    [SerializeField] private LayerMask obstacleLayer = 1; 
     
-    // Компоненты
+    
     private PlayerInput playerInput;
     private Camera mainCamera;
     private Parameters parameters;
     
-    // Input Actions
+    
     private InputAction focusAction;
     
-    // Состояния
+    
     private Enemy currentFocusedEnemy = null;
     private bool isFocusing = false;
     
-    // Список доступных врагов для фокуса
+    
     private List<Enemy> availableEnemies = new List<Enemy>();
 
     public Enemy CurrentFocusedEnemy => currentFocusedEnemy;
@@ -51,13 +51,10 @@ public class EnemyFocusSystem : MonoBehaviour
         FindAvailableEnemies();
         UpdateParameters();
         
-        // Автоматически расфокусируемся если враг умер или ушел далеко
+        
         if (isFocusing && currentFocusedEnemy != null)
         {
-            /*if (!currentFocusedEnemy.CanBeFocused())
-            {
-                ClearFocus();
-            }*/
+            
         }
     }
 
@@ -65,19 +62,19 @@ public class EnemyFocusSystem : MonoBehaviour
     {
         availableEnemies.Clear();
         
-        // Ищем всех врагов в радиусе по тегу
+        
         GameObject[] allEnemies = GameObject.FindGameObjectsWithTag("Enemy");
         
         foreach (GameObject enemyObj in allEnemies)
         {
             Enemy enemy = enemyObj.GetComponent<Enemy>();
-            if (enemy != null )//&& enemy.CanBeFocused())
+            if (enemy != null )
             {
-                // Проверяем расстояние
+                
                 float distance = Vector3.Distance(transform.position, enemy.transform.position);
                 if (distance <= focusRange)
                 {
-                    // Проверяем угол между игроком и врагом
+                    
                     Vector3 directionToEnemy = (enemy.transform.position - transform.position).normalized;
                     float angle = Vector3.Angle(transform.forward, directionToEnemy);
                     
@@ -89,7 +86,7 @@ public class EnemyFocusSystem : MonoBehaviour
             }
         }
         
-        // Сортируем по расстоянию (ближайшие первыми)
+        
         availableEnemies.Sort((a, b) => 
             Vector3.Distance(transform.position, a.transform.position)
             .CompareTo(Vector3.Distance(transform.position, b.transform.position)));
@@ -108,7 +105,7 @@ public class EnemyFocusSystem : MonoBehaviour
     {
         if (!isFocusing)
         {
-            // Пытаемся найти врага в направлении камеры
+            
             Enemy enemy = FindEnemyInCameraDirection();
             if (enemy != null)
             {
@@ -116,13 +113,13 @@ public class EnemyFocusSystem : MonoBehaviour
             }
             else
             {
-                // Если не нашли по камере, пробуем найти ближайшего
+                
                 FocusOnNearestEnemy();
             }
         }
         else
         {
-            // Расфокусировка
+            
             ClearFocus();
         }
     }
@@ -144,7 +141,7 @@ public class EnemyFocusSystem : MonoBehaviour
     {
         if (mainCamera == null) return null;
 
-        // Бросаем луч из камеры вперед
+        
         Ray ray = new Ray(mainCamera.transform.position, mainCamera.transform.forward);
         RaycastHit hit;
 
@@ -152,15 +149,15 @@ public class EnemyFocusSystem : MonoBehaviour
 
         if (Physics.Raycast(ray, out hit, cameraRayDistance, enemyLayer))
         {
-            // Попали во врага
+            
             Enemy enemy = hit.collider.GetComponent<Enemy>();
-            if (enemy != null)// && enemy.CanBeFocused())
+            if (enemy != null)
             {
                 return enemy;
             }
         }
 
-        // Если лучом не попали, ищем врагов в конусе перед камерой
+        
         return FindEnemyInCameraCone();
     }
 
@@ -175,10 +172,10 @@ public class EnemyFocusSystem : MonoBehaviour
         {
             if (enemy == null) continue;
 
-            // Проверяем находится ли враг в конусе обзора камеры
+            
             Vector3 viewportPoint = mainCamera.WorldToViewportPoint(enemy.transform.position);
             
-            // Враг должен быть в пределах экрана (0-1 по X и Y) и перед камерой
+            
             if (viewportPoint.z > 0 && 
                 viewportPoint.x >= 0.3f && viewportPoint.x <= 0.7f &&
                 viewportPoint.y >= 0.3f && viewportPoint.y <= 0.7f)
@@ -206,7 +203,7 @@ public class EnemyFocusSystem : MonoBehaviour
             return;
         }
 
-        // Выбираем ближайшего врага
+        
         Enemy closestEnemy = availableEnemies[0];
         
         if (closestEnemy != null)
@@ -215,38 +212,38 @@ public class EnemyFocusSystem : MonoBehaviour
         }
     }
 
-// В методе SetFocus() добавьте правильное отображение стрелочек:
 
-// В методе SetFocus():
+
+
 
 private void SetFocus(Enemy enemy)
 {
-    // Снимаем фокус с предыдущего врага
+    
     if (currentFocusedEnemy != null)
     {
-       // currentFocusedEnemy.SetFocus(gameObject, false);
-        //currentFocusedEnemy.HideDirectionIndicators();
+       
+        
     }
 
-    // Устанавливаем фокус на нового врага
+    
     currentFocusedEnemy = enemy;
     isFocusing = true;
     
     if (currentFocusedEnemy != null)
     {
-        //currentFocusedEnemy.SetFocus(gameObject, true);
         
-        // Показываем стрелочки с текущим направлением
+        
+        
         WeaponController weaponController = GetComponent<WeaponController>();
         if (weaponController != null)
         {
-            //int currentDirection = weaponController.GetCurrentAttackDirection();
-           /// currentFocusedEnemy.UpdateDirectionIndicator(currentDirection, Color.red, Color.white);
+            
+           
         }
         
         EnterCombatState();
         
-        // Сбрасываем движение
+        
         if (parameters != null)
         {
             parameters.SetMovement(0f, 0, 0f, 0);
@@ -258,23 +255,23 @@ private void SetFocus(Enemy enemy)
     {
         if (currentFocusedEnemy != null)
         {
-            //currentFocusedEnemy.SetFocus(gameObject, false);
             
-            // Скрываем стрелочки
-           // currentFocusedEnemy.HideDirectionIndicators();
+            
+            
+           
             
         }
         
         currentFocusedEnemy = null;
         isFocusing = false;
         
-        // Выходим из состояния боя
+        
         ExitCombatState();
     }
 
     private void EnterCombatState()
     {
-        // Входим в состояние боя через единый метод
+        
         if (parameters != null)
         {
             parameters.SetCombatState(true);
@@ -284,7 +281,7 @@ private void SetFocus(Enemy enemy)
 
     private void ExitCombatState()
     {
-        // Выходим из состояния боя через единый метод
+        
         if (parameters != null)
         {
             parameters.SetCombatState(false);
@@ -303,14 +300,14 @@ private void SetFocus(Enemy enemy)
         SetFocus(availableEnemies[nextIndex]);
     }
 
-    // Gizmos для визуализации в редакторе
+    
     private void OnDrawGizmosSelected()
     {
-        // Диапазон фокусировки
+        
         Gizmos.color = Color.blue;
         Gizmos.DrawWireSphere(transform.position, focusRange);
         
-        // Угол фокусировки
+        
         Vector3 leftBound = Quaternion.Euler(0, -focusAngle / 2, 0) * transform.forward * focusRange;
         Vector3 rightBound = Quaternion.Euler(0, focusAngle / 2, 0) * transform.forward * focusRange;
         
@@ -318,7 +315,7 @@ private void SetFocus(Enemy enemy)
         Gizmos.DrawRay(transform.position + Vector3.up, leftBound);
         Gizmos.DrawRay(transform.position + Vector3.up, rightBound);
         
-        // Луч из камеры
+        
         if (mainCamera != null)
         {
             Gizmos.color = Color.magenta;
@@ -326,14 +323,14 @@ private void SetFocus(Enemy enemy)
             Gizmos.DrawRay(mainCamera.transform.position, cameraForward);
         }
         
-        // Текущий фокус
+        
         if (currentFocusedEnemy != null)
         {
             Gizmos.color = Color.green;
             Gizmos.DrawLine(transform.position + Vector3.up * 2f, currentFocusedEnemy.transform.position + Vector3.up * 2f);
         }
         
-        // Доступные враги
+        
         Gizmos.color = Color.yellow;
         foreach (Enemy enemy in availableEnemies)
         {

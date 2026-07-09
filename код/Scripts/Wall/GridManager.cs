@@ -76,7 +76,7 @@ public class GridManager : MonoBehaviour
             {
                 for (int z = 0; z < cellsZ; z++)
                 {
-                    // Позиция центра клетки
+                    
                     float posX = minPoint.x + x * cellSize + cellSize * 0.5f;
                     float posZ = minPoint.z + z * cellSize + cellSize * 0.5f;
                     Vector3 cellCenter = new Vector3(posX, 0, posZ);
@@ -84,10 +84,10 @@ public class GridManager : MonoBehaviour
                     if (!bounds.Contains(cellCenter))
                         continue;
                     
-                    // Координата клетки
+                    
                     Vector2Int cell = new Vector2Int(x, z);
                     
-                    // Высота террейна
+                    
                     float terrainHeight = terrain != null ? terrain.SampleHeight(cellCenter) : 0;
                     cellCenter.y = terrainHeight + 0.1f;
                     
@@ -110,11 +110,11 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // ================= КЛЮЧЕВЫЕ МЕТОДЫ =================
+    
 
-    /// <summary>
-    /// Получить координаты клетки по мировой позиции
-    /// </summary>
+    
+    
+    
 public Vector2Int WorldToGrid(Vector3 worldPos)
 {
     foreach (var zone in buildZones)
@@ -130,7 +130,7 @@ public Vector2Int WorldToGrid(Vector3 worldPos)
             int x = Mathf.FloorToInt(localPos.x / cellSize);
             int z = Mathf.FloorToInt(localPos.z / cellSize);
             
-            // Проверяем границы
+            
             int maxX = Mathf.CeilToInt(bounds.size.x / cellSize) - 1;
             int maxZ = Mathf.CeilToInt(bounds.size.z / cellSize) - 1;
             
@@ -144,23 +144,23 @@ public Vector2Int WorldToGrid(Vector3 worldPos)
     return new Vector2Int(-1, -1);
 }
 
-    /// <summary>
-    /// Получить мировую позицию ЦЕНТРА клетки
-    /// </summary>
+    
+    
+    
 public Vector3 GridToWorld(Vector2Int grid)
 {
-    // Находим зону по координатам клетки
+    
     foreach (var zone in buildZones)
     {
         if (zone == null) continue;
         
         Bounds bounds = zone.bounds;
         
-        // Проверяем, что клетка принадлежит этой зоне
+        
         if (grid.x >= 0 && grid.x < Mathf.CeilToInt(bounds.size.x / cellSize) &&
             grid.y >= 0 && grid.y < Mathf.CeilToInt(bounds.size.z / cellSize))
         {
-            // Вычисляем мировую позицию центра клетки
+            
             float worldX = bounds.min.x + grid.x * cellSize + cellSize * 0.5f;
             float worldZ = bounds.min.z + grid.y * cellSize + cellSize * 0.5f;
             
@@ -171,9 +171,9 @@ public Vector3 GridToWorld(Vector2Int grid)
     return Vector3.zero;
 }
 
-    /// <summary>
-    /// Получить привязанную позицию (угол клетки, не центр)
-    /// </summary>
+    
+    
+    
     public Vector3 GetSnappedPosition(Vector3 worldPos)
     {
         int x = Mathf.RoundToInt(worldPos.x / cellSize);
@@ -182,9 +182,9 @@ public Vector3 GridToWorld(Vector2Int grid)
         return new Vector3(x * cellSize, 0, z * cellSize);
     }
 
-    /// <summary>
-    /// Получить позицию активной клетки (центр)
-    /// </summary>
+    
+    
+    
 public Vector3 GetActiveCellWorldPosition()
 {
     if (currentActiveCell.x >= 0 && currentActiveCell.y >= 0)
@@ -197,13 +197,13 @@ void UpdateActiveCell()
 {
     Ray ray = Camera.main.ScreenPointToRay(parameters.input.mousePosition);
     
-    // Инвертируем маску, либо указываем конкретный слой.
-    // Если земля на слое "Default", можно нацелить луч только на него:
-    int layerMask = LayerMask.GetMask("Terrain"); // Или имя твоего слоя земли, например "Terrain"
+    
+    
+    int layerMask = LayerMask.GetMask("Terrain"); 
     
     if (terrain != null)
     {
-        // Передаем layerMask в Raycast
+        
         if (Physics.Raycast(ray, out RaycastHit hit, 1000f, layerMask))
         {
             Vector3 hitPoint = hit.point;
@@ -225,23 +225,23 @@ void UpdateActiveVisual()
 {
     if (currentActiveCell == lastActiveCell) return;
 
-    // Сбрасываем материал на предыдущей клетке
+    
     if (gridVisuals.ContainsKey(lastActiveCell))
     {
         UpdateCellMaterial(lastActiveCell);
     }
 
-    // Обновляем материал на новой клетке
+    
     if (gridVisuals.ContainsKey(currentActiveCell))
     {
         UpdateCellMaterial(currentActiveCell);
         
-        // Для отладки выводим в консоль координаты активной клетки
+        
         Debug.Log($"Active cell: {currentActiveCell}");
     }
     else
     {
-        // Если клетка не найдена в сетке (вне зоны строительства)
+        
         Debug.Log($"Cell {currentActiveCell} is outside build zones");
     }
 
@@ -255,24 +255,24 @@ void UpdateCellMaterial(Vector2Int cell)
     Renderer renderer = gridVisuals[cell].GetComponent<Renderer>();
     if (renderer == null) return;
     
-    // Активная клетка
+    
     if (cell == currentActiveCell && activeMaterial != null)
     {
         renderer.material = activeMaterial;
     }
-    // Занятая клетка
+    
     else if (occupiedCells.ContainsKey(cell) && occupiedMaterial != null)
     {
         renderer.material = occupiedMaterial;
     }
-    // Обычная клетка (basic)
+    
     else if (defaultMaterial != null)
     {
         renderer.material = defaultMaterial;
     }
 }
 
-    // ================= ОСТАЛЬНЫЕ МЕТОДЫ =================
+    
 
 public List<Vector2Int> GetCellsFromObject(GameObject obj)
 {
@@ -283,8 +283,8 @@ public List<Vector2Int> GetCellsFromObject(GameObject obj)
 
     List<Vector2Int> cells = new List<Vector2Int>();
     
-    // Ищем ТОЛЬКО один основной BoxCollider на самом объекте 
-    // или первый попавшийся в детях, полностью игнорируя остальные
+    
+    
     BoxCollider col = obj.GetComponent<BoxCollider>();
     if (col == null)
     {
@@ -293,7 +293,7 @@ public List<Vector2Int> GetCellsFromObject(GameObject obj)
 
     if (col == null)
     {
-        // Если коллайдера вообще нет, падаем на центральную клетку
+        
         Vector2Int centerCell = WorldToGrid(obj.transform.position);
         if (centerCell.x >= 0 && centerCell.y >= 0)
             cells.Add(centerCell);
@@ -306,7 +306,7 @@ public List<Vector2Int> GetCellsFromObject(GameObject obj)
         Vector2Int minCell = WorldToGrid(min);
         Vector2Int maxCell = WorldToGrid(max);
         
-        // Жесткая защита от разворота (чтобы циклы не ломались, если min > max)
+        
         int startX = Mathf.Min(minCell.x, maxCell.x);
         int endX = Mathf.Max(minCell.x, maxCell.x);
         int startZ = Mathf.Min(minCell.y, maxCell.y);
@@ -325,7 +325,7 @@ public List<Vector2Int> GetCellsFromObject(GameObject obj)
         }
     }
     
-    // Убираем дубликаты клеток, если они возникли
+    
     cells = new List<Vector2Int>(new HashSet<Vector2Int>(cells));
     
     if (cells.Count > 0)

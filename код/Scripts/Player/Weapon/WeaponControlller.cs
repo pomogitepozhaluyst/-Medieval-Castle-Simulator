@@ -22,7 +22,7 @@ public class WeaponController : MonoBehaviour
     private InputAction lookAction;
     
     private bool isWindupButtonHeld = false;
-    private float weaponCooldownTimer = 0f; // Раскомментировано
+    private float weaponCooldownTimer = 0f; 
 
     [System.Serializable]
     public class AttackDirection
@@ -55,7 +55,7 @@ public class WeaponController : MonoBehaviour
 
     private void Start()
     {
-        //canAttack = true;
+        
         weaponCooldownTimer = 0f;
     }
 
@@ -73,7 +73,7 @@ public class WeaponController : MonoBehaviour
 
     private void Update()
     {
-        // Обновляем кулдаун атаки
+        
         if (weaponCooldownTimer > 0)
         {
             weaponCooldownTimer -= Time.deltaTime;
@@ -82,8 +82,8 @@ public class WeaponController : MonoBehaviour
 
            if (weaponCooldownTimer <= 0 && !parameters.isAttacking)
             {
-                //canAttack = true;
-                // Проверяем буферизованную атаку
+                
+                
                 CheckBufferedAttack();
             }
         
@@ -95,10 +95,10 @@ public class WeaponController : MonoBehaviour
     {
         if (!IsInCombat()) return;
         
-        // Можно блокировать во время замаха или в idle
+        
         if (!parameters.movementLocked)
         {
-            //EditorApplication.isPaused = true;
+            
             if (parameters.enemy != null)
             {
                 Parameters enemyParameters = parameters.enemy.GetComponent<Parameters>();
@@ -107,9 +107,9 @@ public class WeaponController : MonoBehaviour
                     parameters.RotateTowardsEnemy(5f);
                     parameters.isPerfectBlocking = true;
                     parameters.animator.SetBool("isPerfectBlocking", parameters.isPerfectBlocking);
-                    //parameters.enemy.GetComponent<Parameters>().isAttackBlocked = true;
-                    //parameters.enemyCombatDirection = parameters.enemy.GetComponent<Parameters>().animator.GetFloat("combatDirection");
-                    //parameters.animator.SetFloat("enemyCombatDirection", parameters.enemyCombatDirection);
+                    
+                    
+                    
                     if (parameters.isWindup)
                     {
                         CancelWindup();
@@ -125,15 +125,15 @@ public class WeaponController : MonoBehaviour
         if(parameters.HasEnoughStamina(10f)){
             if (parameters.animator.GetBool("isAttacking"))
             {
-                //parameters.animator.SetBool("isAttackBuffered", true);
+                
                 parameters.BufferAttack(parameters.GetCombatDirectionByVector2(parameters.targetCombatDirection));
-                //parameters.RotateTowardsEnemy(20f);
+                
             }
             else{
                 isWindupButtonHeld = true;
-                parameters.SetWindupState(true); // ПРАВИЛЬНО: isWindup = true
+                parameters.SetWindupState(true); 
                 parameters.movementLocked = false;
-                //parameters.RotateTowardsEnemy(20f);
+                
             }
         }
     }
@@ -142,23 +142,23 @@ public class WeaponController : MonoBehaviour
     private void StartWindup()
     {
         parameters.RotateTowardsEnemy(5f);
-        //parameters.RotateTowardsEnemy(20f);
+        
         isWindupButtonHeld = true;
-        parameters.SetWindupState(true); // ПРАВИЛЬНО: isWindup = true
-        //parameters.movementLocked = false;
+        parameters.SetWindupState(true); 
+        
     }
 
 
 
     private void StartCooldown()
     {
-        //canAttack = false;
+        
         weaponCooldownTimer = attackCooldown;
     }
 
     private void CheckBufferedAttack()
     {
-        // Проверяем, есть ли буферизованная атака
+        
         if (parameters.attackBuffered)
         {
             StartWindup();
@@ -172,21 +172,21 @@ public class WeaponController : MonoBehaviour
     }
 
     
-    public float axisSwitchThreshold = 0.2f; // Порог переключения между осями
+    public float axisSwitchThreshold = 0.2f; 
 
 private void UpdateCombatFromInput()
 {
     if (!IsInCombat()) return;
 
 
-    // Обновляем дискретное направление для атаки
+    
     if (parameters.input.look.magnitude > sensitivityThreshold)
     {
         parameters.windUpDirection = FindClosestAttackDirection(parameters.input.look.normalized);
         parameters.targetCombatDirection = attackDirections[(int)parameters.windUpDirection].inputDirection;
     }
     
-    // Сохраняем направление в буфер, если есть буферизованная атака
+    
     if (parameters.attackBuffered)
     {
         parameters.BufferAttack(parameters.GetCombatDirectionByVector2(parameters.targetCombatDirection));

@@ -15,9 +15,9 @@ public class FragmentCleanup : MonoBehaviour
         }
     }
     
-    // Опционально: визуальный эффект исчезновения
+    
     void OnDestroy()
     {
-        // Можно добавить эффекты: частицы, fade out и т.д.
+        
     }
 }

@@ -20,14 +20,14 @@ public class SimpleProjectile : MonoBehaviour
         
         Debug.Log($"Projectile hit: {collision.gameObject.name} at point: {hitPoint}");
 
-        // Эффект попадания
+        
         if (hitEffect != null)
         {
             GameObject effect = Instantiate(hitEffect, hitPoint, Quaternion.identity);
             Destroy(effect, 3f);
         }
         
-        // Наносим урон сегменту стены
+        
         DestructionSegment segment = collision.gameObject.GetComponent<DestructionSegment>();
         if (segment != null)
         {
@@ -38,7 +38,7 @@ public class SimpleProjectile : MonoBehaviour
         {
             Debug.Log($"No DestructionSegment found on {collision.gameObject.name}");
             
-            // Проверяем есть ли компонент в родителях
+            
             segment = collision.gameObject.GetComponentInParent<DestructionSegment>();
             if (segment != null)
             {
@@ -47,7 +47,7 @@ public class SimpleProjectile : MonoBehaviour
             }
             else
             {
-                // Проверяем есть ли компонент в детях
+                
                 segment = collision.gameObject.GetComponentInChildren<DestructionSegment>();
                 if (segment != null)
                 {
@@ -61,6 +61,6 @@ public class SimpleProjectile : MonoBehaviour
             }
         }
         
-        // ВСЁ! Только флаг, больше ничего не меняем
+        
     }
 }

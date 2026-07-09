@@ -48,34 +48,34 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        // 1. Переключение режима строительства на Tab
+        
         if (playerParameters.input.activeBuildingMode && !isFading)
         {
             StartCoroutine(FadeAndSwitchMode());
         }
         playerParameters.input.activeBuildingMode = false;
         
-        // 2. Если мы в режиме строительства, управляем только им и выходим
+        
         if (playerParameters.buildingmode) 
         {
             HandleBuildingMode();
             return; 
         }
 
-        // 3. Логика мыши (ДО движения!)
+        
         float mouseY = playerParameters.input.look.y * playerParameters.sensivityY;
         if (invertY) mouseY = -mouseY;
         currentPitch = Mathf.Clamp(currentPitch - mouseY, -75f, 75f);
         horizontalRotation += playerParameters.input.look.x * playerParameters.sensivityX;
 
-        // 4. Поворот тела
+        
         if (!playerParameters.inCombat && !playerParameters.isOnStairs)
         {
             Quaternion targetRot = Quaternion.Euler(0, horizontalRotation, 0);
             transform.rotation = targetRot;
         }
 
-        // 5. Обработка движения (заполняем move)
+        
         Vector3 move = Vector3.zero;
         
         if (!playerParameters.inCombat && !playerParameters.isOnStairs)
@@ -94,23 +94,23 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        // 6. Гравитация
+        
         if (playerParameters.controller.isGrounded && velocity.y < 0)
             velocity.y = -2f;
         else
             velocity.y += gravity * Time.deltaTime;
 
-        // 7. Применяем движение (ОДИН РАЗ!)
+        
         move.y = velocity.y;
         playerParameters.controller.Move(move * Time.deltaTime);
 
-        // 8. Возврат тела в центр
+        
         if (!playerParameters.inCombat && playerParameters.input.move == Vector2.zero)
         {
             SmoothBodyReturn();
         }
 
-        // 9. Остальная логика (бой, оружие и т.д.)
+        
         if (playerParameters.input.lockOnPressed) 
         {
             playerParameters.input.lockOnPressed = false; 
@@ -130,7 +130,7 @@ public class PlayerController : MonoBehaviour
             playerParameters.isRunning = !playerParameters.isRunning;
         }
 
-        //HandleHeadBob();
+        
     }
 
     private void ToggleCombatMode()
@@ -226,7 +226,7 @@ public class PlayerController : MonoBehaviour
         }
         else
         {
-            // Обычный режим: смотрим по мышке
+            
             Quaternion targetRotation = Quaternion.Euler(currentPitch, horizontalRotation, 0);
         }
 
@@ -253,20 +253,20 @@ public class PlayerController : MonoBehaviour
             currentPitch = Mathf.Clamp(angle, -75f, 75f);
         }
 
-// --- HEAD BOB ---
+
 float bobOffsetY = 0f;
 
 if (playerParameters.input.move.magnitude > 0.1f && !playerParameters.movementLocked)
 {
-    // Зависимость от скорости
-    float speedMultiplier = 1f + (playerParameters.currentSpeed / 5f); // 1-2
-    float amountMultiplier = (playerParameters.currentSpeed / 100f); // 1-2
+    
+    float speedMultiplier = 1f + (playerParameters.currentSpeed / 5f); 
+    float amountMultiplier = (playerParameters.currentSpeed / 100f); 
     float speedMult = playerParameters.inCombat ? 0.7f : 1.0f;
     
     bobTimer += Time.deltaTime * bobSpeed * speedMult * speedMultiplier;
     
-    // Амплитуда от скорости
-    float amplitudeMultiplier = 1f + (playerParameters.currentSpeed / 10f); // 1-1.5
+    
+    float amplitudeMultiplier = 1f + (playerParameters.currentSpeed / 10f); 
     float currentBobAmount = (bobAmount + amountMultiplier) * amplitudeMultiplier;
     
     bobOffsetY = Mathf.Sin(bobTimer) * currentBobAmount;
@@ -294,7 +294,7 @@ playerParameters.cameraHead.position = targetPos;
             move = new Vector3(moveDir.x * targetSpeed, 0, moveDir.z * targetSpeed);
             
             RotateBodyVisual(playerParameters.input.move);
-            //HandleHeadBob();
+            
             playerParameters.SetMovement(Mathf.Sign(playerParameters.input.move.y), (int)Mathf.Sign(playerParameters.input.move.y));
         }
         else
@@ -319,7 +319,7 @@ playerParameters.cameraHead.position = targetPos;
         Vector3 toWheel = (wheelPos - transform.position).normalized;
         toWheel.y = 0; 
 
-        // Поворот тела
+        
         if (!isBusy && toWheel != Vector3.zero)
         {
             Quaternion directLook = Quaternion.LookRotation(toWheel);
@@ -331,7 +331,7 @@ playerParameters.cameraHead.position = targetPos;
             }
         }
 
-        // Движение
+        
         Vector2 input = playerParameters.input.move;
         if (input != Vector2.zero && !isBusy && !playerParameters.movementLocked)
         {
@@ -342,7 +342,7 @@ playerParameters.cameraHead.position = targetPos;
             move = new Vector3(moveDir.x * targetSpeed, 0, moveDir.z * targetSpeed);
 
             playerParameters.SetMovement(input.y, (int)Mathf.Sign(input.y), input.x, (int)Mathf.Sign(input.x));
-            //HandleHeadBob();
+            
         }
         else if (!isBusy)
         {
@@ -383,15 +383,15 @@ playerParameters.cameraHead.position = targetPos;
 
 private void HandleHeadBob()
 {
-    // Если персонаж не двигается - не накапливаем таймер
+    
     if (playerParameters.input.move == Vector2.zero || playerParameters.movementLocked)
     {
-        // Плавно сбрасываем таймер к 0
+        
         bobTimer = Mathf.Lerp(bobTimer, 0f, Time.deltaTime * bobReturnSpeed);
         return;
     }
     
-    // Только когда двигаемся - накапливаем таймер
+    
     float speedMult = playerParameters.inCombat ? 0.7f : 1.0f;
     bobTimer += Time.deltaTime * bobSpeed * speedMult;
 }

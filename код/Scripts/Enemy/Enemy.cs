@@ -45,7 +45,7 @@ public class Enemy : MonoBehaviour
     {
         parameters = GetComponent<Parameters>();
         
-        // Добавляем CharacterController если нет
+        
         if (parameters.controller == null)
             parameters.controller = GetComponent<CharacterController>();
         if (parameters.controller == null)
@@ -91,10 +91,10 @@ public class Enemy : MonoBehaviour
         UpdateAnimationParameters();
         EnemyAttackTracker();
         
-        // Движение
+        
         ApplyMovement();
 
-// После всех проверок, в конце Update():
+
 if (parameters.isAttacking || parameters.isWindup || parameters.isPerfectBlocking)
 {
     ForceRotateToEnemy(20f);
@@ -107,19 +107,19 @@ private void ApplyMovement()
     if (currentState == EnemyState.Dead) return;
     if (parameters.controller == null) return;
     
-    // Гравитация - ограничиваем максимальную скорость падения
+    
     if (parameters.controller.isGrounded && velocity.y < 0)
     {
-        velocity.y = -2f; // Маленькое прижатие к земле
+        velocity.y = -2f; 
     }
     else
     {
-        // Добавляем гравитацию, но с лимитом
+        
         velocity.y += gravity * Time.deltaTime;
-        if (velocity.y < -15f) velocity.y = -15f; // Не падаем быстрее 15 м/с
+        if (velocity.y < -15f) velocity.y = -15f; 
     }
     
-    // Движение
+    
     bool canMove = !parameters.movementLocked && 
                    !parameters.isWindup && 
                    !parameters.isAttacking && 
@@ -268,11 +268,11 @@ private void ApplyMovement()
 
         animationMovement = Vector2.MoveTowards(animationMovement, lockedTargetMove, Time.deltaTime * 5f);
 
-    // Жесткие значения без плавности
+    
     float finalX = Mathf.Round(lockedTargetMove.x);
     float finalY = Mathf.Round(lockedTargetMove.y);
     
-    // Ограничиваем
+    
     finalX = Mathf.Clamp(finalX, -1f, 1f);
     finalY = Mathf.Clamp(finalY, -1f, 1f);
     

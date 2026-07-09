@@ -21,7 +21,7 @@ public class TrebuchetController : MonoBehaviour
 
     public Parameters parameters;
 
-    // Start is called before the first frame update
+    
     void Start()
     {
 
@@ -29,7 +29,7 @@ public class TrebuchetController : MonoBehaviour
 
     public float angle = -1f;
 
-    // Update is called once per frame
+    
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.E))
@@ -48,19 +48,13 @@ public class TrebuchetController : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.F))
         {
-            //weight.isKinematic = false;
+            
             animator1.SetBool("shoot", true);
             animator2.SetBool("shoot", true);
             animator3.SetBool("shoot", true);
             animator4.SetBool("shoot", true);
         }
-        /*
-                if (secondArmTransform.localPosition.z > angle){
-                    HingeJoint hingeJoint;
-                    hingeJoint = projectitle.GetComponent<HingeJoint>();
-                    Destroy(hingeJoint);
-                }
-             */
+        
     }
     public float power;
     void Fly()
@@ -70,7 +64,7 @@ public class TrebuchetController : MonoBehaviour
         projectitle.GetComponent<Rigidbody>().AddForce(-projectitle.transform.parent.up * power);
 
         projectitle.transform.parent = null;
-        //UnityEditor.EditorApplication.isPaused = true;
+        
     }
 
     void returnFromFly()

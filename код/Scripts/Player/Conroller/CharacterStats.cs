@@ -11,7 +11,7 @@ public class CharacterStats : MonoBehaviour
     public Slider staminaSlider;
     
     [Header("Автоматическое восстановление")]
-    public float autoStopDelay = 0.5f; // Задержка перед автоматической остановкой использования
+    public float autoStopDelay = 0.5f; 
     
 
     
@@ -44,7 +44,7 @@ public class CharacterStats : MonoBehaviour
     
     void HandleAutoStopStaminaUsage()
     {
-        // Автоматически останавливаем использование стамины, если прошло время задержки
+        
         if (parameters.isStaminaBeingUsed && Time.time - parameters.lastStaminaUseTime >= autoStopDelay)
         {
             parameters.isStaminaBeingUsed = false;
@@ -55,7 +55,7 @@ public class CharacterStats : MonoBehaviour
     {
         if (parameters.isStaminaBeingUsed)
         {
-            return; // Не восстанавливаем, если стамина используется
+            return; 
         }
         
         if (Time.time - parameters.lastStaminaUseTime > parameters.staminaRegenDelay)
@@ -77,10 +77,10 @@ public class CharacterStats : MonoBehaviour
             staminaSlider.value = parameters.currentStamina;
     }
     
-    // === ПУБЛИЧНЫЕ МЕТОДЫ ===
+    
     
 
-    // Метод для принудительной остановки (если все же нужно)
+    
     public void ForceStopStaminaUsage()
     {
         parameters.isStaminaBeingUsed = false;

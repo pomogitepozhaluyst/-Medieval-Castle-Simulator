@@ -18,7 +18,7 @@ public class WindupStateBehaviour : StateMachineBehaviour
             parameters.showPerfectBlockIndicator = true;
             parameters.movementLocked = true;
             animator.SetFloat("attackDirection", animator.GetFloat("windUpDirection"));
-            // Для врага: если это враг, останавливаем навигацию
+            
             if (parameters.navMeshAgent != null && parameters.navMeshAgent.isActiveAndEnabled)
             {
                 parameters.navMeshAgent.isStopped = true;
@@ -34,25 +34,15 @@ public class WindupStateBehaviour : StateMachineBehaviour
             parameters.RotateTowardsEnemy(10f);
             parameters.MaintainCombatDistance(parameters.enemy.transform.position);
         }
-        // Проверяем в нужный момент времени
-       // if (stateInfo.normalizedTime >= 0.9f && !parameters.isAttacking)
-       // {
+        
+       
+       
             
-            /*if (parameters.isAttackBlocked)
-            {
-                parameters.animator.SetBool("isAttackBlocked", true);
-                //if (parameters.animator.GetFloat("combatDirection") != 2f)
-                //{
-                    parameters.isAttacking = true;
-                    parameters.animator.SetBool("isAttacking", true);
-                //}
-            }
-            else
-            {*/
-             //   parameters.isAttacking = true;
-             //   parameters.animator.SetBool("isAttacking", true);
-            //}
-       // }
+            
+             
+             
+            
+       
 
     }    
     

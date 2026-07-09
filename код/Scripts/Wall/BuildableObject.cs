@@ -40,13 +40,13 @@ public class BuildableObject : MonoBehaviour
                 isTriggerCollider = true;
                 triggerCollider = collider;
 
-                // ДЛЯ РВОВ СРАЗУ ДЕЛАЕМ КОЛЛАЙДЕР ТРИГГЕРОМ
+                
                 collider.isTrigger = true;
             }
             else
             {
                 collider.size = new Vector3(2f, 1f, 2f);
-                // ДЛЯ НЕ-РВОВ коллайдер НЕ триггер
+                
                 collider.isTrigger = false;
             }
 
@@ -62,7 +62,7 @@ public class BuildableObject : MonoBehaviour
         {
             modifiesTerrain = true;
 
-            // Убеждаемся, что все коллайдеры рва - триггеры
+            
             foreach (var collider in GetComponentsInChildren<Collider>())
             {
                 collider.isTrigger = true;
@@ -80,10 +80,10 @@ public class BuildableObject : MonoBehaviour
 [System.Serializable]
 public class TerrainModification
 {
-    public int x; // Координата X в heightmap
-    public int z; // Координата Z в heightmap  
-    public float originalHeight; // Оригинальная высота до модификации
-    public float appliedDepth; // Глубина, которую мы применили (0-1)
-    public float influence; // Сила влияния (0-1)
+    public int x; 
+    public int z; 
+    public float originalHeight; 
+    public float appliedDepth; 
+    public float influence; 
 }
     

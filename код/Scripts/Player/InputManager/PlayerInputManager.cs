@@ -28,16 +28,16 @@ public Vector2 mousePosition;
 
 public void OnMousePosition(InputValue value)
 {
-    // Это значение будет обновляться каждый раз, когда мышь шевелится
+    
     mousePosition = value.Get<Vector2>();
 }
 public void OnScroll(InputValue value)
 {
-    // Получаем вектор прокрутки
+    
     Vector2 scrollVector = value.Get<Vector2>();
     
-    // В новой системе значения обычно кратны 120 (например, 120 или -120)
-    // Чтобы получить поведение как у старого GetAxis, значение нужно нормализовать
+    
+    
     scrollValue = scrollVector.y / 120f; 
 }
 
@@ -49,7 +49,7 @@ public void OnScroll(InputValue value)
 
     void OnLook(InputValue value)
     {
-        //Debug.Log(value.Get<Vector2>());
+        
         look = value.Get<Vector2>();
 
 
@@ -118,8 +118,8 @@ public void OnScroll(InputValue value)
     {
         secondInteraction = false;
         firstInteraction = false;
-        //look = lookNew - lookOld;
-        //lookOld = lookNew;
+        
+        
     }
 
     void Update()

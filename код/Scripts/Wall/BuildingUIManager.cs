@@ -27,7 +27,7 @@ public class BuildingUIManager : MonoBehaviour
         
         allButtons = new Button[] { wallButton, towerButton, gateButton, donzonButton,  houseButton};
         
-        // Назначаем обработчики кнопок
+        
         if (wallButton != null)
             wallButton.onClick.AddListener(() => SelectBuilding(0));
         
@@ -46,7 +46,7 @@ public class BuildingUIManager : MonoBehaviour
     
     void Update()
     {
-        // Обновляем визуальное состояние каждые кадр
+        
         if (buildingManager != null && currentSelectedIndex != buildingManager.currentObjectIndex)
         {
             currentSelectedIndex = buildingManager.currentObjectIndex;

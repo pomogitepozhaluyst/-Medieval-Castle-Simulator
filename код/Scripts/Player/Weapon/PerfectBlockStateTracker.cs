@@ -11,7 +11,7 @@ override public void OnStateEnter(Animator animator, AnimatorStateInfo stateInfo
         
         if (parameters != null && parameters.enemy != null)
         {
-            // Берем ссылку на параметры врага один раз
+            
             enemyParameters = parameters.enemy.GetComponent<Parameters>();
 
             parameters.isCameraShaking = true;
@@ -30,23 +30,23 @@ override public void OnStateEnter(Animator animator, AnimatorStateInfo stateInfo
                 parameters.navMeshAgent.isStopped = true;
             }
             parameters.UpdateBlockDirection((int)enemyParameters.animator.GetFloat("attackDirection"));
-            //parameters.RotateTowardsEnemy(10f);
+            
             enemyParameters.attackBuffered = false;
         }
     }
 
-public float startTime = 0.7f; // Начинаем доворот с 70% анимации
+public float startTime = 0.7f; 
     public float rotationSpeed = 10f;
 
     override public void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
-        // Проверяем, наступило ли время доворота
+        
         if (stateInfo.normalizedTime >= startTime && !animator.IsInTransition(layerIndex))
         {
             Parameters parameters = animator.GetComponentInParent<Parameters>();
             if (parameters != null && parameters.enemy != null)
             {
-                // Вычисляем направление на врага
+                
                 Vector3 targetDir = (parameters.enemy.transform.position - animator.transform.position).normalized;
                 targetDir.y = 0;
 
@@ -54,7 +54,7 @@ public float startTime = 0.7f; // Начинаем доворот с 70% ани�
                 {
                     Quaternion targetRot = Quaternion.LookRotation(targetDir);
                     
-                    // Поворачиваем Rigidbody через MoveRotation (физично)
+                    
                     Rigidbody rb = animator.GetComponentInParent<Rigidbody>();
                     if (rb != null)
                     {
@@ -86,7 +86,7 @@ override public void OnStateExit(Animator animator, AnimatorStateInfo stateInfo,
             }
             animator.SetFloat("windUpDirection", parameters.windUpDirection);
         }
-        // Обнуляем ссылку при выходе
+        
         enemyParameters = null;
     }
 }

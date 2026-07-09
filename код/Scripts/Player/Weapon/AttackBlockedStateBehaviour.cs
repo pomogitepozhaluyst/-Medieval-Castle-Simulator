@@ -12,15 +12,15 @@ public class AttackBlockedStateBehaviour : StateMachineBehaviour
         {
             parameters.movementLocked = true;
             parameters.isCameraShaking = true;
-            // Сбрасываем флаг нанесения урона для новой атаки
-            // Обновляем направление атаки
+            
+            
             parameters.windUpDirection = 3f;
             
             parameters.isWindup = false;
             animator.SetBool("isWindup", false);
             parameters.isAttacking = false;
             animator.SetBool("isAttacking", false);
-            // Для врага: останавливаем навигацию
+            
             if (parameters.navMeshAgent != null && parameters.navMeshAgent.isActiveAndEnabled)
             {
                 parameters.navMeshAgent.isStopped = true;
@@ -29,18 +29,10 @@ public class AttackBlockedStateBehaviour : StateMachineBehaviour
         }
     }
     
-    // Вызывается на каждом кадре обновления анимации
+    
     override public void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
-        /*if (parameters != null && !damageApplied)
-        {
-            // Наносим урон в определенный момент анимации (например, на 30% прогресса)
-            if (stateInfo.normalizedTime >= 0.3f && stateInfo.normalizedTime < 0.4f)
-            {
-                //ApplyDamage();
-                damageApplied = true;
-            }
-        }*/
+        
 
         parameters.isWindup = false;
         animator.SetBool("isWindup", false);
@@ -70,11 +62,11 @@ public class AttackBlockedStateBehaviour : StateMachineBehaviour
             parameters.isCameraShaking = false;
             parameters.ClearBuffer();
 
-            //animator.SetBool("isAttackBlocked", false);
-            // Обновляем направление после атаки
-            //UpdateAttackDirection(false);
             
-            // Для врага: возобновляем навигацию
+            
+            
+            
+            
             if (parameters.navMeshAgent != null && parameters.navMeshAgent.isActiveAndEnabled)
             {
                 parameters.navMeshAgent.isStopped = false;

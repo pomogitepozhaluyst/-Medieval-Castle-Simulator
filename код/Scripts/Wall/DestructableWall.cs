@@ -21,61 +21,17 @@ public class DestructionSegment : MonoBehaviour
     public Collider mainCollider;
     public bool becomesPassableWhenDestroyed = true;
     
-    // Соседи
+    
     private DestructionSegment leftNeighbor;
     private DestructionSegment rightNeighbor;
     
-    // Состояния
+    
     private bool isLeftEdgeDamaged = false;
     private bool isRightEdgeDamaged = false;
     private bool isFullyDestroyed = false;
     private bool destructionEffectPlayed = false;
 
-   /* void Start()
-    {
-        currentHealth = maxHealth;
-        Debug.Log($"DestructionSegment started with {maxHealth} health on {gameObject.name}");
-        
-        FindNeighbors();
-        
-        if (mainCollider == null)
-            mainCollider = GetComponent<Collider>();
-            
-        if (destructionEffect != null)
-            destructionEffect.SetActive(false);
-            
-        UpdateVisualState();
-    }
-
-    void FindNeighbors()
-    {
-        if (GridManager.Instance == null) 
-        {
-            Debug.Log("GridManager instance not found!");
-            return;
-        }
-        
-        Vector2Int currentCell = GridManager.Instance.WorldToGrid(transform.position);
-        Debug.Log($"Finding neighbors for cell: {currentCell}");
-        
-        // Ищем левого соседа
-        Vector2Int leftCell = new Vector2Int(currentCell.x - 1, currentCell.y);
-        GameObject leftObject = GridManager.Instance.GetObjectAtCell(leftCell);
-        if (leftObject != null)
-        {
-            leftNeighbor = leftObject.GetComponent<DestructionSegment>();
-            Debug.Log($"Found left neighbor: {leftNeighbor != null}");
-        }
-        
-        // Ищем правого соседа  
-        Vector2Int rightCell = new Vector2Int(currentCell.x + 1, currentCell.y);
-        GameObject rightObject = GridManager.Instance.GetObjectAtCell(rightCell);
-        if (rightObject != null)
-        {
-            rightNeighbor = rightObject.GetComponent<DestructionSegment>();
-            Debug.Log($"Found right neighbor: {rightNeighbor != null}");
-        }
-    }*/
+   
 
     public void TakeDamage(float damage, Vector3 hitPoint)
     {
@@ -107,7 +63,7 @@ public class DestructionSegment : MonoBehaviour
         
         Debug.Log($"Local hit point: {localHitPoint}, edge threshold: {edgeThreshold}");
         
-        // Левый край
+        
         if (localHitPoint.x < -edgeThreshold && !isLeftEdgeDamaged && leftNeighbor != null)
         {
             isLeftEdgeDamaged = true;
@@ -115,7 +71,7 @@ public class DestructionSegment : MonoBehaviour
             leftNeighbor.NotifyRightEdgeDamaged();
         }
         
-        // Правый край
+        
         if (localHitPoint.x > edgeThreshold && !isRightEdgeDamaged && rightNeighbor != null)
         {
             isRightEdgeDamaged = true;
@@ -126,7 +82,7 @@ public class DestructionSegment : MonoBehaviour
 
     public void NotifyLeftEdgeDamaged()
     {
-        if (isFullyDestroyed) return; // Если уже разрушена, игнорируем
+        if (isFullyDestroyed) return; 
         
         isLeftEdgeDamaged = true;
         UpdateVisualState();
@@ -134,7 +90,7 @@ public class DestructionSegment : MonoBehaviour
     
     public void NotifyRightEdgeDamaged()
     {
-        if (isFullyDestroyed) return; // Если уже разрушена, игнорируем
+        if (isFullyDestroyed) return; 
         
         isRightEdgeDamaged = true;
         UpdateVisualState();
@@ -142,14 +98,14 @@ public class DestructionSegment : MonoBehaviour
 
     void UpdateVisualState()
     {
-        // Сначала скрываем все
+        
         SetAllVisualsInactive();
         
         if (isFullyDestroyed)
         {
             if (destroyedVisual != null) destroyedVisual.SetActive(true);
             
-            // Включаем эффект разрушения один раз
+            
             if (destructionEffect != null && !destructionEffectPlayed)
             {
                 destructionEffect.SetActive(true);
@@ -160,10 +116,10 @@ public class DestructionSegment : MonoBehaviour
         
         float healthPercent = currentHealth / maxHealth;
         
-        // Определяем какое состояние показывать
+        
         if (healthPercent > 0.6f)
         {
-            // Целое состояние с возможными повреждениями краев
+            
             if (isLeftEdgeDamaged && isRightEdgeDamaged)
             {
                 if (bothEdgesDamaged != null) bothEdgesDamaged.SetActive(true);
@@ -186,13 +142,13 @@ public class DestructionSegment : MonoBehaviour
         }
         else if (healthPercent > 0.3f)
         {
-            // Поврежденное состояние
+            
             if (damagedVisual != null) damagedVisual.SetActive(true);
             else if (intactVisual != null) intactVisual.SetActive(true);
         }
         else if (healthPercent > 0f)
         {
-            // Сильно поврежденное состояние
+            
             if (destroyedVisual != null) destroyedVisual.SetActive(true);
             else if (damagedVisual != null) damagedVisual.SetActive(true);
             else if (intactVisual != null) intactVisual.SetActive(true);
@@ -219,7 +175,7 @@ public class DestructionSegment : MonoBehaviour
     {
         isFullyDestroyed = true;
         
-        // Делаем проходимым
+        
         if (becomesPassableWhenDestroyed && mainCollider != null)
         {
             mainCollider.isTrigger = true;
@@ -227,37 +183,37 @@ public class DestructionSegment : MonoBehaviour
         
         UpdateVisualState();
         
-        // Уведомляем соседей о нашем разрушении
+        
         leftNeighbor?.OnNeighborDestroyed(false);
         rightNeighbor?.OnNeighborDestroyed(true);
     }
 
     public void OnNeighborDestroyed(bool neighborOnLeft)
     {
-        if (isFullyDestroyed) return; // Если уже разрушена, игнорируем
+        if (isFullyDestroyed) return; 
         
         if (neighborOnLeft)
         {
-            // Сосед слева разрушен
+            
             isLeftEdgeDamaged = true;
         }
         else
         {
-            // Сосед справа разрушен
+            
             isRightEdgeDamaged = true;
         }
         
         UpdateVisualState();
     }
 
-    // Для ремонта
+    
     public void Repair(float repairAmount)
     {
         if (isFullyDestroyed) return;
         
         currentHealth = Mathf.Min(maxHealth, currentHealth + repairAmount);
         
-        // Восстанавливаем края при полном ремонте
+        
         if (currentHealth >= maxHealth)
         {
             isLeftEdgeDamaged = false;
@@ -266,17 +222,17 @@ public class DestructionSegment : MonoBehaviour
         
         UpdateVisualState();
         
-        // Восстанавливаем коллайдер
+        
         if (currentHealth > 0 && mainCollider != null)
         {
             mainCollider.isTrigger = false;
         }
         
-        // Сбрасываем флаг эффекта разрушения при ремонте
+        
         destructionEffectPlayed = false;
     }
 
-    // Геттеры для проверки состояния
+    
     public bool IsFullyDestroyed() => isFullyDestroyed;
     public bool IsLeftEdgeDamaged() => isLeftEdgeDamaged;
     public bool IsRightEdgeDamaged() => isRightEdgeDamaged;

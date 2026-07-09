@@ -15,39 +15,12 @@ public class AttackStateBehaviour : StateMachineBehaviour
             animator.SetBool("isAttacking", true);
             parameters.movementLocked = true;
             parameters.isCameraShaking = true;
-            //animator.SetFloat("windUpDirection", parameters.windUpDirection);
-            // Обновляем направление атаки
+            
+            
             parameters.UpdateAttackDirection();
             
-            // Для врага: останавливаем навигацию
-            /*if (parameters.navMeshAgent != null && parameters.navMeshAgent.isActiveAndEnabled)
-            {
-                parameters.navMeshAgent.isStopped = true;
-            }*/
-            parameters.ClearBuffer();
-        }
-    }
-    
-    // Вызывается на каждом кадре обновления анимации
-    override public void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
-    {
-        if (parameters.enemy != null){
-            parameters.MaintainCombatDistance(parameters.enemy.transform.position);
-        }
-        /*if (parameters.attackBuffered)
-        {
-            parameters.windUpDirection = parameters.bufferedAttackDirection;
-        }*/
-        /*if (stateInfo.normalizedTime >= 0.7f && parameters.isAttackBlocked != true && parameters.attackBuffered == true)
-        {
-            parameters.isWindup = true;
-            animator.SetBool("isWindup", true);
-            animator.SetBool("isAttackBuffered", true);
-        }*/
-        /*else
-        {
-            parameters.ClearBuffer();
-        }*/
+            
+            
     }
 
     
@@ -64,20 +37,20 @@ public class AttackStateBehaviour : StateMachineBehaviour
             parameters.movementLocked = false;
             parameters.isCameraShaking = false;
             
-            // Для врага: возобновляем навигацию
+            
             if (parameters.navMeshAgent != null && parameters.navMeshAgent.isActiveAndEnabled)
             {
                 parameters.navMeshAgent.isStopped = false;
             }
-            //parameters.UpdateAttackDirection();
-            //animator.SetFloat("windUpDirection", parameters.windUpDirection);
+            
+            
         }
         
         if (animator.GetNextAnimatorStateInfo(layerIndex).IsName("windUp")){
             parameters.isWindup = true;
             animator.SetBool("isWindup", true);
             
-            //animator.SetBool("isAttackBuffered", true);
+            
         }
     }
     

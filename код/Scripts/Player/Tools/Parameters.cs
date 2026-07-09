@@ -26,7 +26,7 @@ public class Parameters : MonoBehaviour
     public bool isWeaponInHand;
 
     public GameObject enemy;
-    public NavMeshAgent navMeshAgent; // ВАЖНОЕ: навигация
+    public NavMeshAgent navMeshAgent; 
 
     [Header("UI References")]
     public GameObject perfectBlockIndicator;
@@ -41,7 +41,7 @@ public class Parameters : MonoBehaviour
     public float currentSpeed = 0f;
     public bool movementLocked = false;
     public bool isOnStairs = false;
-    public bool isOnNavMesh = false; // ВАЖНОЕ: статус навигации
+    public bool isOnNavMesh = false; 
     private Vector3 velocity;
     private float gravity = -9.81f;
 
@@ -52,7 +52,7 @@ public class Parameters : MonoBehaviour
     public float currentStamina = 100f;
     public float maxStamina = 100f;
     public float staminaRegenRate = 10f;
-    public float staminaRegenDelay = 1f; // Задержка перед восстановлением
+    public float staminaRegenDelay = 1f; 
 
     public float weaponBlocked = 0f;
     public float attackDamage = 25f;
@@ -78,7 +78,7 @@ public class Parameters : MonoBehaviour
     public bool isWindup = false;
     public bool isPerfectBlocking = false;
     public bool isHit = false;
-    //public bool isDead = false;
+    
     public int hitDirection = 0;
     public float speedX = 0f;
     public int movementDirectionX = 0;
@@ -105,13 +105,13 @@ public class Parameters : MonoBehaviour
     public bool isStaminaBeingUsed = false;
     public float animationOffset;
 
-   // public Rigidbody rb;
+   
     void Start()
     {
         currentSpeed = 0f;
         movementLocked = false;
         animator = body.GetComponent<Animator>();
-        // Инициализация NavMeshAgent
+        
         if (navMeshAgent != null)
         {
             isOnNavMesh = navMeshAgent.isOnNavMesh;
@@ -142,13 +142,13 @@ public void EquipWeapon(int index)
         if (controller == null) return;
         if (isHit || isAttacking || isPerfectBlocking) return;
         
-        // Гравитация
+        
         if (controller.isGrounded && velocity.y < 0)
             velocity.y = -2f;
         else
             velocity.y += gravity * Time.deltaTime;
         
-        // Используем currentSpeed из Parameters
+        
         Vector3 move = direction.normalized * currentSpeed;
         move.y = velocity.y;
         
@@ -179,13 +179,13 @@ public void EquipWeapon(int index)
     void LateUpdate()
     {
 
-        // Обновление таймера блокировки оружия
+        
         if (weaponBlocked > 0f)
         {
             weaponBlocked -= Time.deltaTime;
         }
 
-        // Обновление статуса NavMesh
+        
         if (navMeshAgent != null)
         {
             isOnNavMesh = navMeshAgent.isOnNavMesh;
@@ -196,397 +196,68 @@ public void EquipWeapon(int index)
     {
         if (perfectBlockIndicator != null)
         {
-            perfectBlockIndicator.SetActive(showPerfectBlockIndicator );//&& !isDead);
+            perfectBlockIndicator.SetActive(showPerfectBlockIndicator );
         }
     }
 
 
 public void MaintainCombatDistance(Vector3 enemyPosition)
 {
-    // 1. Базовые проверки
+    
     if (enemy == null || !maintainCombatDistance) return;
     if (controller == null) return;
     if (!isWindup && !isAttacking) return;
     
     float currentDistance = Vector3.Distance(transform.position, enemyPosition);
     
-    // 2. ВСЕГДА вычисляем движение, даже если оно равно нулю
+    
     Vector3 move = Vector3.zero;
     
-    // Если дистанция отличается от идеальной
+    
     if (Mathf.Abs(currentDistance - attackDistance) > positionTolerance)
     {
         Vector3 toEnemy = (enemyPosition - transform.position).normalized;
         toEnemy.y = 0;
         
-        // Если мы слишком далеко - приближаемся
+        
         if (currentDistance > attackDistance)
         {
             move = toEnemy * baseSpeed * Time.deltaTime;
         }
-        // Если мы слишком близко - отдаляемся
+        
         else if (currentDistance < attackDistance)
         {
             move = -toEnemy * baseSpeed * Time.deltaTime;
         }
     }
     
-    // 3. ПРИМЕНЯЕМ ДВИЖЕНИЕ ВСЕГДА (даже если Vector3.zero)
-    move.y = controller.velocity.y; // Сохраняем гравитацию
+    
+    move.y = controller.velocity.y; 
     controller.Move(move);
 }
 
 
-    /*
-    public void MaintainCombatDistance(Vector3 enemyPosition)
-    {
-        if (enemy == null || !maintainCombatDistance) return;
-        
-        // Отодвигаем только того, кто атакует или в замахе
-        if (!isWindup && !isAttacking) return;
-        
-        float currentDistance = Vector3.Distance(transform.position, enemyPosition);
-        
-        // Если расстояние БОЛЬШЕ оптимального - ничего не делаем
-        if (currentDistance >= optimalCombatDistance) return;
-        
-        // Если расстояние МЕНЬШЕ оптимального - отдаляемся
-        float distanceDiff = currentDistance - optimalCombatDistance;
-        
-        // positionTolerance теперь работает только в одну сторону
-        if (distanceDiff < -positionTolerance) // Отрицательное значение = слишком близко
-        {
-            Vector3 toEnemy = (enemyPosition - transform.position).normalized;
-            Vector3 optimalPosition = enemyPosition - toEnemy * optimalCombatDistance;
-            
-            transform.position = Vector3.MoveTowards(transform.position, optimalPosition, baseSpeed * Time.deltaTime);
-        }
-    }*/
-
-    private void UpdateAnimatorParameters()
-    {
-        if (animator == null || !animator.transform.gameObject.activeInHierarchy) 
-        {
-            return;
-        }
-        // ОТЛАДКА - что передается в аниматор
-        // === ПАРАМЕТРЫ ДВИЖЕНИЯ ===
-        animator.SetFloat("speedY", currentSpeed);
-        animator.SetFloat("speedX", speedX);
-        animator.SetInteger("Y", movementDirectionY);
-        animator.SetInteger("X", movementDirectionX);
-        animator.SetFloat("stamina", currentStamina/maxStamina);
-        animator.SetFloat("bowLevel", bowLevel/20);
-
-        // === СОСТОЯНИЯ БОЯ ===
-        animator.SetBool("inCombat", inCombat);
-        
-        // Тип оружия
-        int weaponTypeValue = 0;
-        if (currentWeapon != null)
-        {
-            weaponTypeValue = (int)currentWeapon.weaponType;
-        }
-        animator.SetInteger("weaponType", weaponTypeValue);
-        
-        animator.SetFloat("combatDirectionX", combatDirectionXY.x);
-        animator.SetFloat("combatDirectionY", combatDirectionXY.y);
-        
-        if (/*!isAttacking && */!isPerfectBlocking && !isWindup /*&& !isAttackBlocked*/){
-            animator.SetFloat("windUpDirection", windUpDirection);
-            //animator.SetFloat("attackDirection", attackDirection);
-        }
-
-        if (enemy != null){
-            enemyCombatDirection = enemy.GetComponent<Parameters>().animator.GetFloat("attackDirection");
-            animator.SetFloat("enemyCombatDirection", enemyCombatDirection);
-            animator.SetBool("isEnemyIsAttacking", enemy.GetComponent<Parameters>().animator.GetBool("isAttacking") || enemy.GetComponent<Parameters>().animator.GetBool("isAttackBlocked"));
-            //if (animator.GetBool("isEnemyIsAttacking")){//(enemy.GetComponent<Parameters>().animator.GetBool("isAttacking") || enemy.GetComponent<Parameters>().animator.GetBool("isAttackBlocked")){
-                animator.SetBool("isPerfectBlocking", isPerfectBlocking);
-            //}
-            //else
-            //{
-            //    animator.SetBool("isPerfectBlocking", false);
-            //}
-        }
-
-        // Атака и блок
-        animator.SetBool("isWindup", isWindup);
-
-        //animator.SetBool("isAttacking", isAttacking);
-
-        //animator.SetBool("isAttackBlocked", isAttackBlocked);
-        animator.SetBool("isHit", isHit);
-        animator.SetBool("isRunning", isRunning);
-        animator.SetBool("isWeaponInHand", currentWeapon != null);
-        
-    }
-
-    private void UpdateCombatDirection()
-    {
-    //   if (!movementLocked)
-    // {
-            combatDirectionXY = Vector2.MoveTowards(
-                combatDirectionXY,
-                targetCombatDirection,
-                smoothSpeed * Time.deltaTime
-            );
-        //}
-    }
-
-
-    public void SetTargetCombatDirectionByFloat(float direction)
-    {
-            if (direction == 0)
-            {
-                targetCombatDirection = new Vector2(0f, 1f);
-            }
-            else if (direction == 1)
-            {
-                targetCombatDirection = new Vector2(1f, 0f);
-            }
-            else if (direction == 2)
-            {
-                targetCombatDirection = new Vector2(0.8f, -1f);
-            }
-            else if (direction == 3)
-            {
-                targetCombatDirection = new Vector2(-0.8f, -1f);
-            }
-            else if (direction == 4)
-            {
-                targetCombatDirection = new Vector2(-1f, 0f);
-            }
-    }
-    public float GetCombatDirectionByVector2(Vector2 direction)
-    {
-            if (direction == new Vector2(0f, 1f))
-            {
-                return 0f;
-            }
-            else if (direction == new Vector2(1f, 0f))
-            {
-                return 1f;
-            }
-            else if (direction == new Vector2(0.8f, -1f))
-            {
-                return 2f;
-            }
-            else if (direction == new Vector2(-0.8f, -1f))
-            {
-                return 3f;
-            }
-            else if (direction == new Vector2(-1f, 0f))
-            {
-                return 4f;
-            }
-            return 0f;
-    }
-
-    public void Heal(float amount)
-    {
-        currentHealth += amount;
-        currentHealth = Mathf.Min(currentHealth, maxHealth);
-    }
-
-    public void SetDeath()
-    {
-        if (isDead) return;
-        isDead = true;
-
-        if (ragdollEnabler == null) return;
-        GetComponent<Rigidbody>().isKinematic = true;
-        ragdollEnabler.EnableBonePhysics();
-        // 1. Меч просто отсоединяем
-        if (currentWeapon != null)
-        {
-            currentWeapon.gameObject.GetComponent<Rigidbody>().isKinematic = false;
-            currentWeapon.GetComponent<WeaponDamage>().weaponCollider.isTrigger = false;
-            currentWeapon.transform.parent = null;
-            currentWeapon.GetComponent<WeaponDamage>().enabled = false;
-        }
-        GetComponent<Collider>().enabled = false;
-        // 4. Отключаем аниматор и навигацию
-        if (animator != null) animator.enabled = false;
-        if (navMeshAgent != null) navMeshAgent.enabled = false;
-        this.enabled = false;
-    }
-
-    public void RestoreStamina(float amount)
-    {
-        currentStamina += amount;
-        currentStamina = Mathf.Min(currentStamina, maxStamina);
-    }
-
-    public bool HasEnoughStamina(float requiredAmount)
-    {
-        return currentStamina >= requiredAmount;
-    }
-
-    public void UseStamina(float amount)
-    {
-        // Начинаем использовать стамину
-        isStaminaBeingUsed = true;
-        lastStaminaUseTime = Time.time;
-        
-        // Расходуем стамину
-        currentStamina -= amount;
-        currentStamina = Mathf.Max(currentStamina, 0);
-    }
     
-    
-
-    // === PUBLIC МЕТОДЫ ДЛЯ УПРАВЛЕНИЯ СОСТОЯНИЯМИ ===
-    public void TakeDamage(float damage, float hitDirection = 0f)
-    {
-        if (animator.GetBool("isPerfectBlocking")) return;
-        
-        currentHealth -= damage;
-                
-        if (currentHealth <= 0)
-        {
-            currentHealth = 0;
-            SetDeath();
-            return;
-        }
-        // Устанавливаем состояние попадания
-        isHit = true;
-        isAttacking = false;
-        isPerfectBlocking = false;
-        isAttackBlocked = false;
-        attackBuffered = false;
-        isWindup = false;
-        animator.SetBool("isWindup", false);
-        animator.SetBool("isAttacking", false);
-        animator.SetBool("isPerfectBlocking", false);
-        animator.SetBool("isAttackBlocked", false);
-        animator.SetBool("isAttackBuffered", false);
-        // Передаем в аниматор
-        animator.SetFloat("hitDirection", hitDirection);
-        animator.SetBool("isHit", true);
-        //if (health <= 0) SetDeath();
-    }
-
-
-    public void SetMovement(float speedY, int directionY, float horizontalSpeed = 0f, int directionX = 0)
-    {
-        currentSpeed = speedY;
-        movementDirectionY = directionY;
-        speedX = horizontalSpeed;
-        movementDirectionX = directionX;
-        
-        // ОТЛАДКА - что реально сохраняется в Parameters
-    }
-
-    public void SetCombatState(bool combat)
-    {
-        inCombat = combat;
-        
-        // Скрываем индикатор при выходе из боя
-        if (!combat)
-        {
-            showPerfectBlockIndicator = false;
-        }
-    }
-
-    public void SetWindupState(bool windup)
-    {
-        isWindup = windup;
-        showPerfectBlockIndicator = windup;
-    }
-
-    
-
-
-    
-    public void BufferAttack(float attackDirection)
-    {
-        attackBuffered = true;
-        bufferedAttackDirection = attackDirection;
-    }
-
-    public void ClearBuffer() {
-        attackBuffered = false;
-        animator.SetBool("isAttackBuffered", false);
-    }
-
-
-    public void UpdateAttackDirection()
-    {
-       /* if (combatDirection == 2 && isAttackBlocked)
-        {
-            combatDirection = 3;
-        }*/
-        
-        // Начало атаки
-        switch (windUpDirection)
-        {
-            case 0: // Вверх
-                targetCombatDirection = new Vector2(-1f, -1f);
-                windUpDirection = 3f;
-                break;
-            case 1: // Вправо
-                targetCombatDirection = new Vector2(-1f, -1f);
-                windUpDirection = 3f;
-                break;
-            case 2: // нижний правый
-                targetCombatDirection = new Vector2(-1f, 0f);
-                windUpDirection = 4f;
-                break;
-            case 3: // нижний левый
-                targetCombatDirection = new Vector2(1f, 0f);
-                windUpDirection = 1f;
-                break;
-
-            case 4: // левый
-                targetCombatDirection = new Vector2(1f, -1f);
-                windUpDirection = 2f;
-            break;
-        }
-    }
-
-    public void UpdateBlockDirection(int enemyAttackDirection)
-    {
-        // Начало атаки
-       /* switch (enemyCombatDirection)
-        {
-            case 0: // Вверх
-                targetCombatDirection = new Vector2(1f, 0f);
-                combatDirection = 3f;
-                break;
-            case 1: // Вправо
-                targetCombatDirection = new Vector2(0f, 1f);
-                combatDirection = 0;
-                break;
-            case 2: // Вниз
-                targetCombatDirection = new Vector2(1f, 0f);
-                combatDirection = 1f;
-                break;
-            case 3: // Влево
-                targetCombatDirection = new Vector2(-1f, 0f);
-                combatDirection = 3f;
-                break;
-        }*/
         switch (enemyAttackDirection)
         {
-            case 0: // Вверх
+            case 0: 
                 targetCombatDirection = new Vector2(1f, 0f);
                 windUpDirection = 1f;
                 break;
-            case 1: // Вправо
+            case 1: 
                 targetCombatDirection = new Vector2(-1f, 0f);
                 windUpDirection = 4f;
                 break;
-            case 2: // нижний правый
+            case 2: 
                 targetCombatDirection = new Vector2(1f, 0f);
                 windUpDirection = 1f;
                 break;
-            case 3: // нижний левый
+            case 3: 
                 targetCombatDirection = new Vector2(-1f, 0f);
                 windUpDirection = 4f;
                 break;
 
-            case 4: // левый
+            case 4: 
                 targetCombatDirection = new Vector2(1f, 0f);
                 windUpDirection = 1f;
             break;
@@ -606,11 +277,11 @@ public void RotateTowardsEnemy(float rotationSpeed)
     {
         Quaternion targetRotation = Quaternion.LookRotation(directionToPlayer) * Quaternion.Euler(0, animationOffset, 0);
         
-        // Поворачиваем корпус (через transform, т.к. CharacterController не имеет MoveRotation)
+        
         transform.rotation = Quaternion.RotateTowards(
             transform.rotation, 
             targetRotation, 
-            rotationSpeed * Time.deltaTime // Time.deltaTime вместо fixedDeltaTime
+            rotationSpeed * Time.deltaTime 
         );
     }
 }

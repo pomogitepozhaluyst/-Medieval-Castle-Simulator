@@ -65,46 +65,46 @@ public class CameraShakeSystem : MonoBehaviour
     {
         if (parameters.cameraHead == null) return;
         
-        //parameters.attackShakeTimer = attackShakeDuration;
-       //parameters.isAttackShaking = true;
         
-        // Направление ОТДАЧИ - в сторону удара
-
-        //GetAttackDirection(attackDirection);
+       
         
         
 
-        // НЕ перезаписываем originalCameraLocalPosition здесь!
+        
+        
+        
+
+        
     }
 
     public void TriggerPerfectBlockShake(float enemyAttackDirection)
     {
         if (parameters.cameraHead == null) return;
         
-       // perfectBlockShakeTimer = perfectBlockShakeDuration;
-      //  isPerfectBlockShaking = true;
+       
+      
         
-        // Направление УХОДА ОТ МЕЧА - противоположное атаке врага
-        //GetDodgeDirection(enemyAttackDirection);
         
-        // НЕ перезаписываем originalCameraLocalPosition здесь!
+        
+        
+        
     }
     
     private void GetAttackDirection(float attackDirection)
     {
-        // ОТДАЧА при атаке - в направлении УДАРА
+        
         switch (attackDirection)
         {
-            case 0: // Up - удар вверх, отдача ВВЕРХ
+            case 0: 
                 rotationDirection = Quaternion.Euler(20f, parameters.cameraHead.eulerAngles.y, parameters.cameraHead.eulerAngles.z);
                 break;
-            case 1: // Right - удар вправо, отдача ВПРАВО
+            case 1: 
                 rotationDirection = Quaternion.Euler(15f, -15, parameters.cameraHead.eulerAngles.z);
                 break;
-            case 2: // Down - удар вниз, отдача ВНИЗ
+            case 2: 
                 rotationDirection = Quaternion.Euler(10f, parameters.cameraHead.eulerAngles.y, parameters.cameraHead.eulerAngles.z);
                 break;
-            case 3: // Left - удар влево, отдача ВЛЕВО
+            case 3: 
                 rotationDirection = Quaternion.Euler(15f, 15, parameters.cameraHead.eulerAngles.z);
                 break;
             default:
@@ -114,19 +114,19 @@ public class CameraShakeSystem : MonoBehaviour
 
     private void GetDodgeDirection(float enemyAttackDirection)
     {
-        // УХОД ОТ МЕЧА при блоке - противоположно атаке врага
+        
         switch (enemyAttackDirection)
         {
-            case 0: // Up - удар вверх, отдача ВВЕРХ
+            case 0: 
                 rotationDirection = Quaternion.Euler(20f, parameters.cameraHead.eulerAngles.y, parameters.cameraHead.eulerAngles.z);
                 break;
-            case 1: // Right - удар вправо, отдача ВПРАВО
+            case 1: 
                 rotationDirection = Quaternion.Euler(20f, -20f, parameters.cameraHead.eulerAngles.z);
                 break;
-            case 2: // Down - удар вниз, отдача ВНИЗ
+            case 2: 
                 rotationDirection = Quaternion.Euler(10f, parameters.cameraHead.eulerAngles.y, parameters.cameraHead.eulerAngles.z);
                 break;
-            case 3: // Left - удар влево, отдача ВЛЕВО
+            case 3: 
                 rotationDirection = Quaternion.Euler(20f, 20f, parameters.cameraHead.eulerAngles.z);
                 break;
             default:
@@ -137,56 +137,6 @@ public class CameraShakeSystem : MonoBehaviour
     private void UpdateAttackShake()
     {
 
-        /*if (parameters.attackShakeTimer > 0){
-            parameters.attackShakeTimer -= Time.deltaTime;
-            //parameters.cameraHead.rotation = Quaternion.Slerp(parameters.cameraHead.rotation, rotationDirection, rotationSpeed*Time.deltaTime);
-        }
-        else
-        {
-        parameters.isAttackShaking = false;
-        }*/
-    }
-
-    private void UpdatePerfectBlockShake()
-    {
-        if (!isPerfectBlockShaking || parameters.cameraHead == null) return;
-
-        if (perfectBlockShakeTimer > 0)
-        {
-            float progress = 1f - (perfectBlockShakeTimer / perfectBlockShakeDuration);
-            
-            float shake = perfectBlockShakeCurve.Evaluate(progress) * perfectBlockShakeIntensity;
-            
-            // Тряска в направлении УХОДА ОТ МЕЧА
-            Vector3 shakeOffset = new Vector3(
-                shake * perfectBlockShakeDirection.x,
-                shake * perfectBlockShakeDirection.y,
-                0
-            );
-            
-            parameters.cameraHead.localPosition = originalCameraLocalPosition + shakeOffset;
-            
-            perfectBlockShakeTimer -= Time.deltaTime;
-        }
-        else
-        {
-            parameters.cameraHead.localPosition = originalCameraLocalPosition;
-            isPerfectBlockShaking = false;
-        }
-    }
-
-    //public bool IsShaking() => parameters.isAttackShaking || isPerfectBlockShaking;
-    
-    // Метод для принудительного сброса позиции камеры
-    public void ResetCameraPosition()
-    {
-     /*   if (parameters.cameraHead != null)
-        {
-            parameters.cameraHead.localPosition = originalCameraLocalPosition;
-        }
-        parameters.isAttackShaking = false;
-        isPerfectBlockShaking = false;
-        parameters.attackShakeTimer = 0f;
-        perfectBlockShakeTimer = 0f;*/
+        
     }
 }

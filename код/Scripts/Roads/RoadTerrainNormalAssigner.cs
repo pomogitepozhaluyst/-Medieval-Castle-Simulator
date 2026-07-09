@@ -39,17 +39,17 @@ public class RoadTerrainNormalAssigner : MonoBehaviour
 
         for (int i = 0; i < vertices.Length; i++)
         {
-            // Получаем мировую позицию вершины
+            
             Vector3 worldPos = transform.TransformPoint(vertices[i]);
             
-            // Считаем координаты на террейне
+            
             float nx = (worldPos.x - tPos.x) / tSize.x;
             float nz = (worldPos.z - tPos.z) / tSize.z;
             
-            // Получаем нормаль
+            
             Vector3 n = td.GetInterpolatedNormal(nx, nz);
             
-            // Упаковываем нормаль [-1, 1] в цвет [0, 1]
+            
             colors[i] = new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
         }
 

@@ -12,7 +12,6 @@ public class Gates : MonoBehaviour
         
     }
 
-    // Update is called once per frame
     void Update()
     {
         isOpen = false;

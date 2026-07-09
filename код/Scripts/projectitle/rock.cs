@@ -4,14 +4,14 @@ using UnityEngine;
 
 public class rock : MonoBehaviour
 {
-    // Start is called before the first frame update
+    
     void Start()
     {
         
     }
 
 
-    // Update is called once per frame
+    
     void Update()
     {
         
@@ -21,8 +21,8 @@ public class rock : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Wall"))
         {
-            //VFXController.Instance.spawn_dust_cloud(transform.position);
-            //collision.gameObject.GetComponent<DestroyedPieceController>().cause_damage(GetComponent<Rigidbody>().velocity * 10 * GetComponent<Rigidbody>().mass);
+            
+            
         }
     }
 
